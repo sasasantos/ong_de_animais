@@ -1,0 +1,74 @@
+{% extends '_layout_app.html' %}
+{% from '_macros.html' import icone, csrf, campo, selecao, area, foto, val %}
+{% set secao = 'animais' %}
+{% set editando = animal is not none %}
+{% block titulo %}{{ 'Editar ' ~ animal['nome'] if editando else 'Cadastrar animal' }}{% endblock %}
+{% block conteudo %}
+<p class="migalha"><a
+    href="{{ url_for('animais.detalhe', id_animal=animal['id_animal']) if editando else url_for('animais.lista') }}">{{
+    icone('arrow-left') }}Voltar</a></p>
+<div class="cabecalho-pagina">
+  <div>
+    <h1>{{ 'Editar ' ~ animal['nome'] if editando else 'Cadastrar animal' }}</h1>
+    <p>Campos com <span class="obrig" style="color:var(--orange-600)">*</span> são obrigatórios. O status é definido
+      automaticamente pelos registros de saúde e adoção.</p>
+  </div>
+</div>
+<form method="post" enctype="multipart/form-data" novalidate class="pilha">
+  {{ csrf() }}
+  <div class="duas-colunas" style="grid-template-columns: minmax(0,1fr) 260px">
+    <section class="card pilha" aria-labelledby="s-ident">
+      <h2 id="s-ident">Identificação</h2>
+      <div class="grade-campos">
+        {{ campo('nome', 'Nome', dados, erros, obrigatorio=true, maxlength=60, classe='largo') }}
+        {{ selecao('especie', 'Espécie', ESPECIES, dados, erros, obrigatorio=true) }}
+        {{ campo('raca', 'Raça', dados, erros, maxlength=60, placeholder='SRD (sem raça definida)') }}
+        {{ selecao('sexo', 'Sexo', SEXOS, dados, erros, vazio=none) }}
+        {{ selecao('porte', 'Porte', PORTES, dados, erros, obrigatorio=true) }}
+        {{ campo('data_nasc', 'Data de nascimento (aproximada)', dados, erros, tipo='date', max=hoje) }}
+        {{ campo('data_cadastro', 'Data de cadastro', dados, erros, tipo='date', obrigatorio=true, max=hoje) }}
+      </div>
+    </section>
+    <section class="card" aria-labelledby="s-foto">
+      <h2 id="s-foto">Foto</h2>
+      <div id="fotoPreview" class="arco {{ '' if animal and animal['foto'] else 'arco--sem-foto' }}"
+        style="margin-bottom:.8rem">
+        {% if animal and animal['foto'] %}<img src="{{ foto_url(animal) }}" alt="Foto atual de {{ animal['nome'] }}">{%
+        else %}{{ icone('paw', 'i--fill') }}{% endif %}
+      </div>
+      <div class="campo {{ 'campo--erro' if erros.get('foto') }}"><label for="f-foto">{{ 'Trocar foto' if editando else
+          'Escolher foto' }}</label>
+        <input type="file" id="f-foto" name="foto" accept="image/jpeg,image/png,image/webp" data-preview="#fotoPreview">
+        <span class="ajuda" id="fotoMsg">JPG, PNG ou WebP até 5 MB.</span>
+      </div>
+    </section>
+  </div>
+  <section class="card pilha" aria-labelledby="s-obs">
+    <h2 id="s-obs">Personalidade e observações</h2>
+    {{ area('observacoes', 'Observações', dados, erros, linhas=4, ajuda='Este texto aparece na vitrine pública. Não
+    inclua dados sensíveis da equipe ou de terceiros.') }}
+  </section>
+  {% if not editando %}
+  <section class="card pilha" aria-labelledby="s-resg">
+    <h2 id="s-resg">Resgate e saúde <span class="muted" style="font:600 .9rem var(--font-body)">(opcional)</span></h2>
+    <div class="grade-campos">
+      {{ campo('resgate_local', 'Local do resgate', dados, erros, maxlength=200, placeholder='Rua, bairro ou ponto de
+      referência') }}
+      {{ campo('resgate_data', 'Data do resgate', dados, erros, tipo='date', max=hoje, ajuda='Se vazio, usa a data de
+      cadastro.') }}
+      {{ campo('resgate_condicao', 'Condição inicial', dados, erros, maxlength=300, placeholder='Ex.: magro, com ferida
+      na pata', classe='largo') }}
+    </div>
+    <label class="marca-check"><input type="checkbox" name="precisa_tratamento" value="1" {{ 'checked' if
+        val(dados, 'precisa_tratamento' ) }}><span><strong>Precisa de avaliação veterinária antes de ser
+          adotado</strong><br><span class="ajuda">Cria um tratamento em andamento e marca o animal como “Em
+          tratamento”.</span></span></label>
+  </section>
+  {% endif %}
+  <div class="linha" style="justify-content:flex-end">
+    <a class="btn btn--suave"
+      href="{{ url_for('animais.detalhe', id_animal=animal['id_animal']) if editando else url_for('animais.lista') }}">Cancelar</a>
+    <button type="submit" class="btn">{{ 'Salvar alterações' if editando else 'Cadastrar animal' }}</button>
+  </div>
+</form>
+{% endblock %}

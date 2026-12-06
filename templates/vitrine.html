@@ -1,0 +1,55 @@
+{% extends '_layout_publico.html' %}
+{% from '_macros.html' import icone, vazio, paginacao %}
+{% set secao = 'vitrine' %}
+{% block titulo %}Animais para adoção{% endblock %}
+{% block conteudo %}
+<div class="vitrine-corpo vitrine-page">
+  <header class="pz-vitrine-topo">
+    <div>
+      <p class="pz-eyebrow">Um encontro pode mudar duas vidas</p>
+      <h1>Encontre seu novo melhor amigo.</h1>
+      <p>{{ pg.total }} {{ 'animal disponível' if pg.total == 1 else 'animais disponíveis' }} neste momento. Conheça
+        cada história e descubra quem combina com sua família.</p>
+    </div>
+    <span class="pz-vitrine-topo__paws" aria-hidden="true">{{ icone('paw', 'i--fill') }}</span>
+  </header>
+  {% set total_disp = especies.values()|sum(attribute='n') %}
+  <nav class="pz-abas" aria-label="Filtrar por espécie">
+    <a href="{{ url_for('publico.vitrine', q=f.q or none, porte=f.porte or none, sexo=f.sexo or none) }}" {% if not
+      f.especie %}aria-current="true" {% endif %}>Todos <b>{{ total_disp }}</b></a>
+    {% for chave, rotulo in [('Cachorro', 'Cães'), ('Gato', 'Gatos'), ('Outro', 'Coelhos e aves')] %}
+    <a href="{{ url_for('publico.vitrine', especie=chave, q=f.q or none, porte=f.porte or none, sexo=f.sexo or none) }}"
+      {% if f.especie==chave %}aria-current="true" {% endif %}>{{ rotulo }} <b>{{ especies.get(chave, {}).get('n', 0)
+        }}</b></a>
+    {% endfor %}
+  </nav>
+  <form class="filtros vitrine-filtros pz-filtros" method="get" role="search" aria-label="Filtrar animais">
+    <div class="campo campo--busca"><label for="q">Nome ou raça</label><input type="search" id="q" name="q"
+        value="{{ f.q }}" placeholder="Ex.: Thor, labrador…"></div>
+    <div class="campo"><label for="especie">Espécie</label><select id="especie" name="especie" data-auto-submit>
+        <option value="">Todas</option>{% for e in ESPECIES %}<option {{ 'selected' if f.especie==e }}>{{ e }}</option>
+        {% endfor %}
+      </select></div>
+    <div class="campo"><label for="porte">Porte</label><select id="porte" name="porte" data-auto-submit>
+        <option value="">Todos</option>{% for p in PORTES %}<option {{ 'selected' if f.porte==p }}>{{ p }}</option>{%
+        endfor %}
+      </select></div>
+    <div class="campo"><label for="sexo">Sexo</label><select id="sexo" name="sexo" data-auto-submit>
+        <option value="">Todos</option>{% for s in SEXOS[:2] %}<option {{ 'selected' if f.sexo==s }}>{{ s }}</option>{%
+        endfor %}
+      </select></div>
+    <div class="linha vitrine-filtros__acoes"><button class="btn" type="submit">Buscar {{ icone('search') }}</button>{%
+      if f.q or f.especie or f.porte or f.sexo %}<a class="btn btn--suave"
+        href="{{ url_for('publico.vitrine') }}">Limpar</a>{% endif %}</div>
+  </form>
+  <div id="lista-animais" class="vitrine-lista-heading"><span>Histórias à espera de um lar</span><small>{{ pg.total }}
+      resultado{{ '' if pg.total == 1 else 's' }}</small></div>
+  {% if animais %}
+  <ul class="grade-animais pz-grade">{% for a in animais %}{% include '_cartao_animal.html' %}{% endfor %}</ul>
+  {{ paginacao(pg) }}
+  {% else %}
+  {{ vazio('Nenhum animal encontrado', 'Tente remover algum filtro ou volte em breve — novos amigos chegam com
+  frequência.', url_for('publico.vitrine'), 'Ver todos os animais') }}
+  {% endif %}
+</div>
+{% endblock %}

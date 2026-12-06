@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import icone, csrf %}
+{% block titulo %}Entrar{% endblock %}
+{% block body_class %}pagina-login{% endblock %}
+{% block corpo %}
+<div class="login">
+  <section class="login__vitrine" aria-hidden="true">
+    <img src="{{ url_for('static', filename='img/fachada.png') }}" alt="">
+    <div class="login__legenda">
+      <h2>Cada porta aberta<br>muda uma vida.</h2>
+      <p>Resgatamos, cuidamos e encontramos lares responsáveis para cães e gatos.</p>
+      <ul class="login__pilulas">
+        <li class="p1">{{ icone('paw', 'i--fill') }}Resgate</li>
+        <li class="p2">{{ icone('saude') }}Cuidado</li>
+        <li class="p3">{{ icone('heart') }}Adoção</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="login__painel">
+    <main class="login__cartao" id="conteudo">
+      <span class="login__selo arco" aria-hidden="true"><img src="{{ url_for('static', filename='img/fachada.png') }}"
+          alt=""></span>
+      <p class="login__marca">{{ ONG_NOME }} <small>{{ ONG_SUBTITULO }}</small></p>
+      <h1>Bem-vindo(a) de volta</h1>
+      <p class="login__sub">Acesse o painel da equipe para cuidar de quem mais precisa.</p>
+
+      {% if sem_usuarios %}
+      <div class="aviso">{{ icone('info') }}<span>Nenhum usuário cadastrado ainda. No terminal, rode
+          <code>flask --app app ensure-admin</code> para criar o administrador.</span></div>
+      {% endif %}
+
+      <form method="post" action="{{ url_for('auth.login') }}" class="login__form" novalidate>
+        {{ csrf() }}
+        <input type="hidden" name="next" value="{{ proximo }}">
+        <div class="campo campo--icone">
+          <label for="email">E-mail</label>
+          <div class="entrada">{{ icone('user') }}<input type="email" id="email" name="email" value="{{ email }}"
+              required autocomplete="username" placeholder="seu@email.com" autofocus></div>
+        </div>
+        <div class="campo campo--icone">
+          <label for="f-senha">Senha</label>
+          <div class="entrada senha-wrap">{{ icone('lock') }}<input type="password" id="f-senha" name="senha" required
+              autocomplete="current-password" placeholder="Sua senha">
+            <button type="button" data-toggle-senha aria-label="Mostrar senha" aria-pressed="false">{{ icone('eye')
+              }}</button>
+          </div>
+        </div>
+        <button type="submit" class="btn btn--bloco btn--grande">{{ icone('paw', 'i--fill') }}Entrar no painel</button>
+      </form>
+
+      <p class="login__rodape">Esqueceu a senha? Peça a um administrador para redefini-la.</p>
+      <p class="login__rodape login__rodape--link"><a href="{{ url_for('publico.vitrine') }}">{{ icone('heart') }}Quero
+          adotar um animal</a></p>
+    </main>
+  </section>
+</div>
+{% endblock %}

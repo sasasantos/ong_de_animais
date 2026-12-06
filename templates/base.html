@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}{{ ONG_NOME }}{% endblock %} · {{ ONG_NOME }} {{ ONG_SUBTITULO }}</title>
+  <meta name="description"
+    content="{% block descricao %}{{ ONG_NOME }} — {{ ONG_SUBTITULO }}. Resgate, cuidado e adoção responsável.{% endblock %}">
+  <meta name="theme-color" content="#1F7F78">
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='img/favicon.svg') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap">
+  <link rel="stylesheet" href="{{ url_for('static', filename='CSS/petzen.css') }}">
+</head>
+
+<body class="{% block body_class %}{% endblock %}">
+  {% include '_icones.html' %}
+  <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+  {% block corpo %}{% endblock %}
+  {% include '_flash.html' %}
+  <dialog id="dlgConfirma" aria-labelledby="dlgTitulo">
+    <h2 id="dlgTitulo">Confirmar ação</h2>
+    <p id="dlgTexto"></p>
+    <div class="linha"><button type="button" class="btn btn--suave" id="dlgCancela">Cancelar</button><button
+        type="button" class="btn" id="dlgOk">Confirmar</button></div>
+  </dialog>
+  <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
+</body>
+
+</html>
