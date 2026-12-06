@@ -1,0 +1,35 @@
+{% extends '_layout_app.html' %}
+{% from '_macros.html' import icone, csrf, campo, selecao %}
+{% set secao = 'profissionais' %}
+{% set editando = profissional is not none %}
+{% block titulo %}{{ 'Editar profissional' if editando else 'Novo profissional' }}{% endblock %}
+{% block conteudo %}
+<p class="migalha"><a href="{{ url_for('profissionais.lista') }}">{{ icone('arrow-left') }}Profissionais de saúde</a>
+</p>
+<div class="cabecalho-pagina">
+  <div>
+    <h1>{{ 'Editar ' ~ profissional['nome'] if editando else 'Novo profissional' }}</h1>
+    <p>Preencha os dados profissionais e a disponibilidade para atendimento.</p>
+  </div>
+</div>
+<form method="post" novalidate class="card pilha">
+  {{ csrf() }}
+  <div class="grade-campos">
+    {{ campo('nome', 'Nome', dados, erros, obrigatorio=true, maxlength=100, classe='largo') }}
+    {{ campo('especialidade', 'Especialidade', dados, erros, obrigatorio=true, maxlength=80) }}
+    {{ selecao('tipo_registro', 'Tipo de registro', ['CRMV', 'CRM', 'CRBio', 'Outro'], dados, erros, obrigatorio=true,
+    vazio=none) }}
+    {{ campo('registro', 'Número do registro', dados, erros, maxlength=40, ajuda='Opcional. A combinação de tipo e
+    número de registro deve ser única.') }}
+    {{ campo('telefone', 'Telefone', dados, erros, tipo='tel', maxlength=30, autocomplete='tel') }}
+    {{ selecao('disponibilidade', 'Disponibilidade', ['Disponível', 'Parcial', 'Indisponível'], dados, erros,
+    obrigatorio=true, vazio=none) }}
+    {{ selecao('status', 'Status do cadastro', ['ativo', 'inativo'], dados, erros, obrigatorio=true, vazio=none,
+    rotulos={'ativo': 'Ativo', 'inativo': 'Inativo'}) }}
+  </div>
+  <div class="linha">
+    <a class="btn btn--suave" href="{{ url_for('profissionais.lista') }}">Cancelar</a>
+    <button type="submit" class="btn">{{ 'Salvar alterações' if editando else 'Cadastrar profissional' }}</button>
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,62 @@
+{% extends '_layout_app.html' %}
+{% from '_macros.html' import icone, badge, foto, vazio, paginacao %}
+{% set secao = 'animais' %}
+{% block titulo %}Animais{% endblock %}
+{% block conteudo %}
+<div class="cabecalho-pagina">
+  <div>
+    <h1>Animais</h1>
+    <p>{{ 'Animais arquivados' if f.arquivados else 'Cadastro e situação de cada animal da ONG.' }}</p>
+  </div>
+  {% if pode('animais:escrever') %}<a class="btn" href="{{ url_for('animais.novo') }}">{{ icone('plus') }}Cadastrar
+    animal</a>{% endif %}
+</div>
+{% if not f.arquivados %}
+<nav class="fichas" aria-label="Filtrar por situação">
+  <a class="ficha" href="{{ url_for('animais.lista') }}" {% if not f.status %}aria-current="true" {% endif %}>Todos
+    <b>{{ contagem.values()|sum }}</b></a>
+  {% for chave, rotulo in STATUS_ANIMAL.items() %}<a class="ficha" href="{{ url_for('animais.lista', status=chave) }}"
+    {% if f.status==chave %}aria-current="true" {% endif %}>{{ rotulo }} <b>{{ contagem.get(chave, 0) }}</b></a>{%
+  endfor %}
+</nav>
+{% endif %}
+<form class="filtros" method="get" role="search">
+  {% if f.status %}<input type="hidden" name="status" value="{{ f.status }}">{% endif %}{% if f.arquivados %}<input
+    type="hidden" name="arquivados" value="1">{% endif %}
+  <div class="campo campo--busca"><label for="q">Buscar</label><input type="search" id="q" name="q" value="{{ f.q }}"
+      placeholder="Nome ou raça"></div>
+  <div class="campo"><label for="especie">Espécie</label><select id="especie" name="especie" data-auto-submit>
+      <option value="">Todas</option>{% for e in ESPECIES %}<option {{ 'selected' if f.especie==e }}>{{ e }}</option>{%
+      endfor %}
+    </select></div>
+  <div class="campo"><label for="porte">Porte</label><select id="porte" name="porte" data-auto-submit>
+      <option value="">Todos</option>{% for p in PORTES %}<option {{ 'selected' if f.porte==p }}>{{ p }}</option>{%
+      endfor %}
+    </select></div>
+  <div class="linha"><button class="btn" type="submit">{{ icone('search') }}Filtrar</button>
+    {% if f.q or f.especie or f.porte or f.status %}<a class="btn btn--suave"
+      href="{{ url_for('animais.lista', arquivados=1 if f.arquivados else none) }}">Limpar</a>{% endif %}
+    {% if pode('animais:arquivar') %}<a class="btn btn--suave"
+      href="{{ url_for('animais.lista', arquivados=none if f.arquivados else 1) }}">{{ icone('archive') }}{{ 'Ver
+      ativos' if f.arquivados else 'Ver arquivados' }}</a>{% endif %}</div>
+</form>
+{% if animais %}
+<ul class="grade-animais">
+  {% for a in animais %}
+  <li><a class="animal-card" href="{{ url_for('animais.detalhe', id_animal=a['id_animal']) }}">
+      {{ foto(a, 'arco') }}
+      <div class="info">
+        <h3>{{ a['nome'] }}</h3><span class="meta">{{ a['especie'] }} · {{ a['raca'] }} · {{ a['sexo'] }}</span>{{
+        badge(a['status'], STATUS_ANIMAL) }}
+      </div>
+    </a></li>
+  {% endfor %}
+</ul>
+{{ paginacao(pg) }}
+{% else %}
+{% if f.q or f.especie or f.porte or f.status %}{{ vazio('Nenhum animal com esses filtros', 'Remova algum filtro para
+ampliar a busca.', url_for('animais.lista'), 'Limpar filtros') }}
+{% else %}{{ vazio('Nenhum animal cadastrado', 'Cadastre o primeiro animal para começar o acompanhamento.',
+url_for('animais.novo') if pode('animais:escrever') else none, 'Cadastrar animal') }}{% endif %}
+{% endif %}
+{% endblock %}

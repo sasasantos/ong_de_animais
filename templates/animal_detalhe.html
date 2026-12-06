@@ -1,0 +1,102 @@
+{% extends '_layout_app.html' %}
+{% from '_macros.html' import icone, badge, foto, acao_post %}
+{% set secao = 'animais' %}
+{% block titulo %}{{ a['nome'] }}{% endblock %}
+{% block conteudo %}
+<p class="migalha"><a href="{{ url_for('animais.lista') }}">{{ icone('arrow-left') }}Animais</a></p>
+{% if a['arquivado'] %}<div class="aviso" style="margin-bottom:1rem">{{ icone('archive') }}<span>Animal arquivado — não
+    aparece nas listas nem na vitrine.</span></div>{% endif %}
+<section class="card heroi-animal" style="margin-bottom:1.25rem">
+  {{ foto(a, '') }}
+  <div class="pilha pilha--sm">
+    <div class="linha">
+      <h1>{{ a['nome'] }}</h1>{{ badge(a['status'], STATUS_ANIMAL) }}
+    </div>
+    <dl class="dl">
+      <div>
+        <dt>Espécie / raça</dt>
+        <dd>{{ a['especie'] }} · {{ a['raca'] }}</dd>
+      </div>
+      <div>
+        <dt>Sexo</dt>
+        <dd>{{ a['sexo'] }}</dd>
+      </div>
+      <div>
+        <dt>Porte</dt>
+        <dd>{{ a['porte'] }}</dd>
+      </div>
+      <div>
+        <dt>Idade</dt>
+        <dd>{{ a['data_nasc']|idade }}</dd>
+      </div>
+      <div>
+        <dt>Cadastrado em</dt>
+        <dd>{{ a['data_cadastro']|data_br }}</dd>
+      </div>
+      {% if resgate %}<div>
+        <dt>Resgatado em</dt>
+        <dd>{{ resgate['local_resgate'] }} ({{ resgate['data_resgate']|data_br }})</dd>
+      </div>{% endif %}
+    </dl>
+    {% if a['observacoes'] %}<p class="pre-linha muted">{{ a['observacoes'] }}</p>{% endif %}
+    <div class="linha">
+      {% if pode('animais:escrever') %}<a class="btn btn--contorno btn--sm"
+        href="{{ url_for('animais.editar', id_animal=a['id_animal']) }}">{{ icone('edit') }}Editar</a>{% endif %}
+      <a class="btn btn--contorno btn--sm" href="{{ url_for('saude.animal', id_animal=a['id_animal']) }}">{{
+        icone('saude') }}Prontuário</a>
+      {% if pode('adocoes:escrever') and a['status'] in ('disponivel', 'em_processo') and not a['arquivado'] %}<a
+        class="btn btn--sm" href="{{ url_for('adocoes.nova', animal=a['id_animal']) }}">{{ icone('heart') }}Nova
+        solicitação</a>{% endif %}
+      {% if pode('animais:arquivar') %}
+      {% if a['arquivado'] %}{{ acao_post(url_for('animais.restaurar', id_animal=a['id_animal']), 'Restaurar') }}
+      {% else %}{{ acao_post(url_for('animais.arquivar', id_animal=a['id_animal']), 'Arquivar', 'O animal deixará de
+      aparecer nas listas e na vitrine. Você pode restaurá-lo depois.', titulo='Arquivar ' ~ a['nome'] ~ '?',
+      ok='Arquivar') }}{% endif %}
+      {% endif %}
+    </div>
+  </div>
+</section>
+<div class="duas-colunas">
+  <section class="card">
+    <h2>Linha do tempo</h2>
+    {% if linha %}<ol class="linha-tempo">{% for e in linha %}<li class="t-{{ e.tipo }}"><strong>{{ e.titulo
+          }}</strong><small>{{ e.data|data_br }}{% if e.detalhe %} · {{ e.detalhe }}{% endif %}</small></li>{% endfor %}
+    </ol>
+    {% else %}<p class="muted">Nenhum evento registrado ainda.</p>{% endif %}
+  </section>
+  <div class="pilha">
+    <section class="card">
+      <div class="card__topo">
+        <h2>Saúde</h2><a class="btn btn--suave btn--sm"
+          href="{{ url_for('saude.animal', id_animal=a['id_animal']) }}">Abrir prontuário</a>
+      </div>
+      <dl class="dl">
+        <div>
+          <dt>Vacinas</dt>
+          <dd>{{ resumo.vacinas }}</dd>
+        </div>
+        <div>
+          <dt>Consultas</dt>
+          <dd>{{ resumo.consultas }}</dd>
+        </div>
+        <div>
+          <dt>Tratamentos ativos</dt>
+          <dd>{{ resumo.tratamentos_ativos }}</dd>
+        </div>
+        <div>
+          <dt>Vacinas pendentes</dt>
+          <dd>{{ resumo.pendencias }}</dd>
+        </div>
+      </dl>
+    </section>
+    <section class="card">
+      <h2>Solicitações de adoção</h2>
+      {% if solicitacoes %}<ul class="lista">{% for s in solicitacoes %}<li><a class="corpo"
+            href="{{ url_for('adocoes.detalhe', id_solicitacao=s['id_solicitacao']) }}"><strong>{{ s['nome_adotante']
+              }}</strong><small>{{ s['data_solicitacao']|data_br }}</small></a>{{ badge(s['status'], STATUS_SOLICITACAO)
+          }}</li>{% endfor %}</ul>
+      {% else %}<p class="muted">Nenhuma solicitação até agora.</p>{% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}

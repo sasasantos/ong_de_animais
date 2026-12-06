@@ -1,0 +1,34 @@
+{% extends '_layout_app.html' %}
+{% from '_macros.html' import icone, csrf, campo, campo_senha, selecao, val %}
+{% set secao = 'usuarios' %}
+{% set editando = u is not none %}
+{% block titulo %}{{ 'Editar usuário' if editando else 'Novo usuário' }}{% endblock %}
+{% block conteudo %}
+<p class="migalha"><a href="{{ url_for('usuarios.lista') }}">{{ icone('arrow-left') }}Usuários</a></p>
+<div class="cabecalho-pagina">
+  <div>
+    <h1>{{ 'Editar ' ~ u['nome'] if editando else 'Novo usuário' }}</h1>
+    <p>{{ 'Deixe a senha em branco para mantê-la.' if editando else 'A pessoa deverá trocar a senha no primeiro acesso.'
+      }}</p>
+  </div>
+</div>
+<form method="post" novalidate class="card pilha" style="max-width:760px">
+  {{ csrf() }}
+  <div class="grade-campos">
+    {{ campo('nome', 'Nome', dados, erros, obrigatorio=true, maxlength=80, classe='largo') }}
+    {{ campo('email', 'E-mail', dados, erros, tipo='email', obrigatorio=true, autocomplete='off') }}
+    {{ campo('cargo', 'Cargo / função', dados, erros, maxlength=60) }}
+    {{ selecao('tipo', 'Perfil de acesso', PERFIS.keys()|list, dados, erros, obrigatorio=true, vazio='Selecione',
+    rotulos=PERFIS) }}
+    {{ selecao('status', 'Status', ['ativo', 'inativo'], dados, erros, vazio=none, rotulos={'ativo': 'Ativo', 'inativo':
+    'Inativo'}) }}
+    {{ campo_senha('senha', 'Senha temporária' if not editando else 'Nova senha (opcional)', erros, ajuda='Mínimo de 8
+    caracteres, misturando letras e números.', obrigatorio=not editando, classe='largo') }}
+  </div>
+  {% if editando %}<p class="ajuda">Alterar perfil, status ou senha desconecta a pessoa de todos os dispositivos.</p>{%
+  endif %}
+  <div class="linha" style="justify-content:flex-end"><a class="btn btn--suave"
+      href="{{ url_for('usuarios.lista') }}">Cancelar</a><button type="submit" class="btn">{{ 'Salvar' if editando else
+      'Criar usuário' }}</button></div>
+</form>
+{% endblock %}
